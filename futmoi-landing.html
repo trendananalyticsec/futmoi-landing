@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FutMoi — Tu compañero del Mundial 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --verde:   #00C853;
+      --amarillo:#FFD600;
+      --negro:   #0A0A0A;
+      --gris:    #141414;
+      --texto:   #E8E8E0;
+      --muted:   #6B6B6B;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--negro);
+      color: var(--texto);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--verde);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, background 0.2s;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(0,200,83,0.4);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.35s ease, width 0.2s, height 0.2s;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.5rem 3rem;
+      z-index: 100;
+      background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+    }
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.05em;
+      color: var(--verde);
+    }
+    .logo span { color: var(--amarillo); }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--verde); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 8rem 3rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Diagonal background accent */
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: -10%; right: -5%;
+      width: 55%;
+      height: 120%;
+      background: linear-gradient(135deg, var(--gris) 0%, #0d1a0d 100%);
+      clip-path: polygon(15% 0%, 100% 0%, 100% 100%, 0% 100%);
+      z-index: 0;
+    }
+
+    .hero-text { position: relative; z-index: 2; }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--verde);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 10vw, 9rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.4s forwards;
+    }
+    .hero-title .accent { color: var(--verde); }
+    .hero-title .year {
+      color: var(--amarillo);
+      font-size: 0.45em;
+      display: block;
+      letter-spacing: 0.1em;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 440px;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.6s forwards;
+    }
+    .hero-sub strong { color: var(--texto); font-weight: 500; }
+
+    .cta-group {
+      display: flex; gap: 1rem; align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s forwards;
+    }
+    .btn-primary {
+      background: var(--verde);
+      color: var(--negro);
+      padding: 0.9rem 2.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0,200,83,0.3);
+    }
+    .btn-secondary {
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .btn-secondary:hover { color: var(--verde); }
+
+    /* Hero visual */
+    .hero-visual {
+      position: relative; z-index: 2;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .phone-mockup {
+      width: 280px;
+      background: #111;
+      border-radius: 40px;
+      border: 1px solid #222;
+      padding: 2rem 1.5rem;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px #1a1a1a;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.9s forwards;
+      position: relative;
+    }
+    .phone-mockup::before {
+      content: '';
+      position: absolute; top: 1rem; left: 50%;
+      transform: translateX(-50%);
+      width: 80px; height: 4px;
+      background: #222; border-radius: 2px;
+    }
+    .chat-bubble {
+      background: #1e1e1e;
+      border-radius: 18px 18px 18px 4px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      border: 1px solid #2a2a2a;
+      animation: slideIn 0.5s ease forwards;
+      opacity: 0;
+    }
+    .chat-bubble.user {
+      background: #1a2e1a;
+      border-radius: 18px 18px 4px 18px;
+      border-color: rgba(0,200,83,0.15);
+      text-align: right;
+    }
+    .chat-bubble .sender {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--verde);
+      margin-bottom: 0.3rem;
+    }
+    .chat-bubble.user .sender { color: var(--amarillo); }
+    .chat-bubble:nth-child(1) { animation-delay: 1.2s; }
+    .chat-bubble:nth-child(2) { animation-delay: 1.8s; }
+    .chat-bubble:nth-child(3) { animation-delay: 2.4s; }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+      padding: 2.5rem 3rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+    }
+    .stat {
+      text-align: center;
+      opacity: 0;
+      animation: fadeUp 0.6s forwards;
+    }
+    .stat:nth-child(1) { animation-delay: 0.1s; }
+    .stat:nth-child(2) { animation-delay: 0.2s; }
+    .stat:nth-child(3) { animation-delay: 0.3s; }
+    .stat:nth-child(4) { animation-delay: 0.4s; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: var(--verde);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* ── FEATURES ── */
+    .features {
+      padding: 6rem 3rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: #111;
+    }
+    .feature {
+      background: var(--negro);
+      padding: 3rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+    .feature:hover { background: var(--gris); }
+    .feature::before {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--verde);
+      transition: width 0.4s ease;
+    }
+    .feature:hover::before { width: 100%; }
+    .feature-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4rem;
+      color: #1a1a1a;
+      line-height: 1;
+      margin-bottom: 1.5rem;
+      transition: color 0.3s;
+    }
+    .feature:hover .feature-num { color: #222; }
+    .feature-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+    .feature-title .accent { color: var(--verde); }
+    .feature-desc {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    /* ── MOI SECTION ── */
+    .moi-section {
+      padding: 8rem 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      background: var(--gris);
+      position: relative;
+      overflow: hidden;
+    }
+    .moi-section::before {
+      content: 'MOI';
+      position: absolute;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 30vw;
+      color: rgba(255,255,255,0.015);
+      right: -5%;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      letter-spacing: -0.05em;
+    }
+    .moi-text h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      line-height: 0.95;
+      margin-bottom: 2rem;
+    }
+    .moi-text h2 em {
+      font-style: normal;
+      color: var(--verde);
+    }
+    .moi-text p {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .moi-text p strong { color: var(--texto); font-weight: 500; }
+    .ecubadge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(0,200,83,0.08);
+      border: 1px solid rgba(0,200,83,0.2);
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--verde);
+      margin-top: 1rem;
+    }
+
+    .conversation-demo {
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .demo-bubble {
+      padding: 1rem 1.25rem;
+      border-radius: 16px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      max-width: 85%;
+    }
+    .demo-bubble.moi {
+      background: #1a1a1a;
+      border: 1px solid #252525;
+      align-self: flex-start;
+      border-radius: 4px 16px 16px 16px;
+    }
+    .demo-bubble.moi .name {
+      font-size: 0.65rem;
+      color: var(--verde);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .demo-bubble.user-msg {
+      background: #0d1f0d;
+      border: 1px solid rgba(0,200,83,0.12);
+      align-self: flex-end;
+      border-radius: 16px 4px 16px 16px;
+      color: var(--muted);
+    }
+    .highlight { color: var(--amarillo); font-weight: 500; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 3rem;
+      border-top: 1px solid #1a1a1a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    footer .logo { font-size: 1.5rem; }
+    footer p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; }
+      .hero-visual { display: none; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); padding: 2rem 1.5rem; }
+      .features { grid-template-columns: 1fr; }
+      .moi-section { grid-template-columns: 1fr; padding: 4rem 1.5rem; gap: 3rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">Fut<span>Moi</span></div>
+    <a href="#moi">Conoce a Moi</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="hero-eyebrow">Tu agente del Mundial — Ecuador 2026</p>
+      <h1 class="hero-title">
+        El fútbol<br>
+        <span class="accent">en tu</span><br>
+        WhatsApp
+        <span class="year">FIFA World Cup 2026</span>
+      </h1>
+      <p class="hero-sub">
+        Partidos, estadísticas, historia y el intercambio de cromos Panini — todo con <strong>Moi</strong>, tu compañero inteligente directo en WhatsApp. Sin apps. Sin registro.
+      </p>
+      <div class="cta-group">
+        <a href="https://wa.me/15556392210" class="btn-primary">
+          Habla con Moi
+        </a>
+        <a href="#features" class="btn-secondary">Saber más →</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="phone-mockup">
+        <div class="chat-bubble">
+          <div class="sender">Moi</div>
+          Ecuador está en el Grupo E junto a Alemania, Costa de Marfil y Curazao. El partido de apertura es el 11 de junio.
+        </div>
+        <div class="chat-bubble user">
+          <div class="sender">Tú</div>
+          ¿Tengo repetido el ECU-9?
+        </div>
+        <div class="chat-bubble">
+          <div class="sender">Moi</div>
+          ECU-9 es Moises Caicedo. Hay 3 personas en Quito que lo buscan. ¿Te conecto?
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num">48</div>
+      <div class="stat-label">Selecciones</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">980</div>
+      <div class="stat-label">Cromos Panini</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">104</div>
+      <div class="stat-label">Partidos</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Idiomas</div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="feature">
+      <div class="feature-num">01</div>
+      <h3 class="feature-title">Info del <span class="accent">Mundial</span></h3>
+      <p class="feature-desc">Partidos en vivo, grupos, tabla de posiciones, estadísticas de jugadores e historial entre selecciones. Con datos precisos, no aproximaciones.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-num">02</div>
+      <h3 class="feature-title">Cromos <span class="accent">Panini</span></h3>
+      <p class="feature-desc">Registra tus repetidos y lo que te falta. Moi conecta coleccionistas en Ecuador para que intercambien sin complicaciones.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-num">03</div>
+      <h3 class="feature-title">Cuatro <span class="accent">idiomas</span></h3>
+      <p class="feature-desc">Español, inglés, portugués y alemán. Moi detecta tu idioma automáticamente y responde en el mismo.</p>
+    </div>
+  </section>
+
+  <!-- MOI SECTION -->
+  <section class="moi-section" id="moi">
+    <div class="moi-text">
+      <h2>Hola,<br>soy <em>Moi</em></h2>
+      <p>Me llamo así en homenaje a <strong>Moises Caicedo</strong>, el mejor futbolista ecuatoriano de la actualidad y el cromo ECU-9 del álbum Panini oficial del Mundial 2026.</p>
+      <p>No soy un bot genérico. Soy un amigo que sabe todo del fútbol — con datos precisos, historia real y ganas de vivir el Mundial contigo.</p>
+      <div class="ecubadge">Hecho en Ecuador para el mundo</div>
+    </div>
+
+    <div class="conversation-demo">
+      <div class="demo-bubble user-msg">¿Cuándo juega Ecuador?</div>
+      <div class="demo-bubble moi">
+        <div class="name">Moi</div>
+        Ecuador debuta el <span class="highlight">11 de junio</span> en el Grupo E. Sus rivales son Alemania, Costa de Marfil y Curazao. La última vez que Ecuador y Alemania se enfrentaron fue en un amistoso en 2013, victoria alemana 4-2.
+      </div>
+      <div class="demo-bubble user-msg">Tengo repetido el ECU-9</div>
+      <div class="demo-bubble moi">
+        <div class="name">Moi</div>
+        ECU-9 es <span class="highlight">Moises Caicedo</span> — el más buscado de Ecuador. Encontré 3 coleccionistas en Quito que lo necesitan. ¿Te conecto con el más cercano?
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="logo">Fut<span>Moi</span></div>
+    <p>FutMoi — FIFA World Cup 2026 &nbsp;·&nbsp; Ecuador</p>
+    <p>trendananalyticsec@gmail.com</p>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    function animRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animRing);
+    }
+    animRing();
+
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+        cursor.style.background = 'var(--amarillo)';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+        cursor.style.background = 'var(--verde)';
+      });
+    });
+  </script>
+</body>
+</html>
